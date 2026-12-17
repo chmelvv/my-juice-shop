@@ -114,12 +114,18 @@ spec:
             steps {
                 container('kubectl') {
                     echo 'Deploying the application to EKS...'
-                    // Create a deployment dynamically
                     sh 'kubectl create deployment juice-shop-demo --image=${REGISTRY_IMAGE}:${IMAGE_TAG} || true'
-                    // Expose it as an internal ClusterIP service
                     sh 'kubectl expose deployment juice-shop-demo --port=3000 --name=juice-shop-service || true'
-                    // Wait for the pod to be ready
-                    sh 'kubectl wait --for=condition=available --timeout=60s deployment/juice-shop-demo'
+                    sh '''
+                        if ! kubectl wait --for=condition=available --timeout=180s deployment/juice-shop-demo; then
+                        echo "=== Deployment failed to become available. Diagnostics: ==="
+                        kubectl get pods -l app=juice-shop-demo -o wide
+                        kubectl describe deployment juice-shop-demo
+                        kubectl describe pods -l app=juice-shop-demo
+                        kubectl logs -l app=juice-shop-demo --tail=50 || true
+                        exit 1
+                        fi
+                        '''
                 }
             }
         }
