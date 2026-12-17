@@ -27,14 +27,23 @@ spec:
       - name: docker-config
         mountPath: /kaniko/.docker/config.json
         subPath: .dockerconfigjson
-  - name: trivy
-    image: aquasec/trivy:latest
-    command: ["cat"]
-    tty: true
+- name: trivy
+  image: aquasec/trivy:latest
+  command: ["cat"]
+  tty: true
+  env:
+    - name: DOCKER_CONFIG
+      value: /root/.docker
+  volumeMounts:
+    - name: docker-config
+      mountPath: /root/.docker/config.json
+      subPath: .dockerconfigjson
   - name: kubectl
     image: bitnami/kubectl:latest
     command: ["cat"]
     tty: true
+    securityContext: 
+        runAsUser:0
   - name: zap
     image: zaproxy/zap-stable:latest
     command: ["cat"]
