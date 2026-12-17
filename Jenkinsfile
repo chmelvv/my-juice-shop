@@ -27,17 +27,17 @@ spec:
       - name: docker-config
         mountPath: /kaniko/.docker/config.json
         subPath: .dockerconfigjson
-- name: trivy
-  image: aquasec/trivy:latest
-  command: ["cat"]
-  tty: true
-  env:
-    - name: DOCKER_CONFIG
-      value: /root/.docker
-  volumeMounts:
-    - name: docker-config
-      mountPath: /root/.docker/config.json
-      subPath: .dockerconfigjson
+    - name: trivy
+      image: aquasec/trivy:latest
+      command: ["cat"]
+      tty: true
+      env:
+        - name: DOCKER_CONFIG
+          value: /root/.docker
+      volumeMounts:
+        - name: docker-config
+          mountPath: /root/.docker/config.json
+          subPath: .dockerconfigjson
   - name: kubectl
     image: bitnami/kubectl:latest
     command: ["cat"]
@@ -49,7 +49,6 @@ spec:
     command: ["cat"]
     tty: true
     user: root # ZAP needs root to write reports in the workspace
-  # Added from your first working file: Volumes for secrets
   volumes:
     - name: docker-config
       secret:
