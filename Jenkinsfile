@@ -137,14 +137,18 @@ spec:
 
     post {
         always {
-            echo 'Cleaning up the EKS environment after the demo...'
-            container('kubectl') {
-                // Delete the deployment and service so the next pipeline run starts fresh
-                sh 'kubectl delete deployment juice-shop-demo --ignore-not-found=true'
-                sh 'kubectl delete service juice-shop-service --ignore-not-found=true'
+            script {
+                try {
+                    echo 'Cleaning up the EKS environment after the demo...'
+                    container('kubectl') {
+                        sh 'kubectl delete deployment juice-shop-demo --ignore-not-found=true'
+                        sh 'kubectl delete service juice-shop-service --ignore-not-found=true'
+                    }
+                    archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
+                } catch (err) {
+                    echo "Cleanup skipped because the agent pod is no longer available: ${err.message}"
+                }
             }
-            // Archive the ZAP report so students can download and review it
-            archiveArtifacts artifacts: 'zap-report.html', allowEmptyArchive: true
         }
     }
 }
