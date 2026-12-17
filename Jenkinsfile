@@ -134,10 +134,15 @@ spec:
             steps {
                 container('zap') {
                     echo 'Running OWASP ZAP dynamic scanning against the EKS internal service...'
-                    // Run Baseline Scan against the internal Kubernetes service URL
-                    sh 'zap-baseline.py -t ${APP_URL} -r zap-report.html || echo "Vulnerabilities found in the running application!"'
+                        sh '''
+                            # Create /zap/wrk if it doesn't exist, or symlink it to the workspace
+                            mkdir -p /zap/wrk
+                            zap-baseline.py -t ${APP_URL} -r zap-report.html || echo "Vulnerabilities found in the running application!"
+                            # Copy the generated report back to the Jenkins workspace so archiveArtifacts can find it
+                            cp /zap/wrk/zap-report.html ./zap-report.html || true
+                        '''
                 }
-            }
+             }
         }
     }
 
