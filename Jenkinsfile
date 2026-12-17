@@ -5,28 +5,27 @@ pipeline {
 apiVersion: v1
 kind: Pod
 spec:
-  # Using the default service account that Jenkins uses. 
+  # Using the default service account that Jenkins uses.
   # Ensure this SA has RBAC permissions to create Deployments/Services in the namespace!
   containers:
-  - name: jnlp
-    image: jenkins/inbound-agent:jdk21
-  - name: gitleaks
-    image: zricethezav/gitleaks:latest
-    command: ["cat"]
-    tty: true
-  - name: checkov
-    image: bridgecrew/checkov:latest
-    command: ["cat"]
-    tty: true
-  - name: kaniko
-    image: gcr.io/kaniko-project/executor:debug
-    command: ["cat"]
-    tty: true
-    # Added from your first working file: Registry Authentication
-    volumeMounts:
-      - name: docker-config
-        mountPath: /kaniko/.docker/config.json
-        subPath: .dockerconfigjson
+    - name: jnlp
+      image: jenkins/inbound-agent:jdk21
+    - name: gitleaks
+      image: zricethezav/gitleaks:latest
+      command: ["cat"]
+      tty: true
+    - name: checkov
+      image: bridgecrew/checkov:latest
+      command: ["cat"]
+      tty: true
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:debug
+      command: ["cat"]
+      tty: true
+      volumeMounts:
+        - name: docker-config
+          mountPath: /kaniko/.docker/config.json
+          subPath: .dockerconfigjson
     - name: trivy
       image: aquasec/trivy:latest
       command: ["cat"]
@@ -38,17 +37,18 @@ spec:
         - name: docker-config
           mountPath: /root/.docker/config.json
           subPath: .dockerconfigjson
-  - name: kubectl
-    image: bitnami/kubectl:latest
-    command: ["cat"]
-    tty: true
-    securityContext: 
-        runAsUser:0
-  - name: zap
-    image: zaproxy/zap-stable:latest
-    command: ["cat"]
-    tty: true
-    user: root # ZAP needs root to write reports in the workspace
+    - name: kubectl
+      image: bitnami/kubectl:latest
+      command: ["cat"]
+      tty: true
+      securityContext:
+        runAsUser: 0
+    - name: zap
+      image: zaproxy/zap-stable:latest
+      command: ["cat"]
+      tty: true
+      securityContext:
+        runAsUser: 0
   volumes:
     - name: docker-config
       secret:
